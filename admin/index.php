@@ -475,8 +475,8 @@ $filtered = array_filter($_menu, static function ($m) use ($q,$category,$availab
 </fieldset>
 <div class="card">
 <h2><?= icon("clock") ?> Log aktivitas</h2>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Riwayat aktivitas"><table><tr><th>Waktu</th><th>Oleh</th><th>Kegiatan</th><th>Detail</th></tr><?php foreach ($_logs as $l): ?>
-<tr><td><?= h(date('d M Y, H:i', strtotime($l['t']) ?: time())) ?></td><td><?= h($l['oleh']) ?></td><td><?= h($l['aksi']) ?></td><td><?= h($l['detail']) ?></td></tr>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Riwayat aktivitas"><table><tr><th>Waktu (WIB)</th><th>Oleh</th><th>Kegiatan</th><th>Detail</th></tr><?php foreach ($_logs as $l): ?>
+<tr><td><?= h(ruethies_log_time($l['t'])) ?></td><td><?= h($l['oleh']) ?></td><td><?= h($l['aksi']) ?></td><td><?= h($l['detail']) ?></td></tr>
 <?php endforeach; ?></table></div>
 </div>
 <?php endif; ?>

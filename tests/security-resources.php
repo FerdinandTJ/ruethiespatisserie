@@ -7,6 +7,14 @@ require dirname(__DIR__).'/admin/lib.php';
 function check_resource(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);echo "PASS: $label\n";}
 function remove_resource(string $p):void{if(!is_dir($p)){unlink($p);return;}foreach(scandir($p)as$n)if($n!=='.'&&$n!=='..')remove_resource($p.'/'.$n);rmdir($p);}
 try{
+ $originalTimezone=date_default_timezone_get();
+ foreach(['UTC','America/New_York','Asia/Jakarta']as$zone){
+   date_default_timezone_set($zone);
+   check_resource(ruethies_log_time('2026-11-28T20:15:00+00:00')==='29 Nov 2026, 03:15','UTC log displays next-day WIB regardless of server timezone: '.$zone);
+   check_resource(ruethies_log_time('2026-11-29T03:15:00+07:00')==='29 Nov 2026, 03:15','existing offset is respected without adding seven hours twice: '.$zone);
+ }
+ date_default_timezone_set($originalTimezone);
+ check_resource(ruethies_log_time('invalid timestamp')==='—'&&ruethies_log_time('')==='—','invalid log timestamp does not fabricate a current time');
  ruethies_log(str_repeat('pemilik',500),'uji',str_repeat("\0\"é<",5000));$line=file_get_contents($root.'/log.jsonl');check_resource(strlen($line)<=4096&&is_array(json_decode($line,true)),'log entries remain valid JSON within 4 KiB');
  file_put_contents($root.'/log.jsonl',str_repeat(' ',5*1024*1024-200)."\n");
  $jobs=[];for($i=0;$i<8;$i++){$code='define("RUETHIES_ADMIN",true);define("RUETHIES_PUBLIC",'.var_export($root,true).');function ruethies_data_dir():string{return '.var_export($root,true).';}require '.var_export(dirname(__DIR__).'/admin/lib.php',true).';for($i=0;$i<30;$i++)ruethies_log("worker-'.$i.'","parallel",(string)$i);';$p=proc_open([PHP_BINARY,'-r',$code],[1=>['pipe','w'],2=>['pipe','w']],$pipes);$jobs[]=[$p,$pipes];}

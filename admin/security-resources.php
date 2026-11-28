@@ -19,6 +19,14 @@ function ruethies_log(string $actor, string $aksi, string $detail = ''): void {
     try{if(!chmod($f,0600))throw new RuntimeException('Izin log tidak dapat diatur.');if(fwrite($fh,$line)!==strlen($line)||!fflush($fh))throw new RuntimeException('Penulisan log gagal.');}finally{fclose($fh);}
   });
 }
+// Display timestamps in WIB regardless of the PHP/server default. Never rewrite audit records.
+function ruethies_log_time(string $value): string {
+  if(trim($value)==='')return '—';
+  try {
+    return (new DateTimeImmutable($value,new DateTimeZone('UTC')))
+      ->setTimezone(new DateTimeZone('Asia/Jakarta'))->format('d M Y, H:i');
+  } catch (Exception $e) { return '—'; }
+}
 function ruethies_logs(int $n=100): array {
   $n=max(0,min(100,$n));if(!$n)return [];
   return security_lock('logs',static function()use($n){
