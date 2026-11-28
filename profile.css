@@ -64,20 +64,21 @@
 @media(max-width:760px){#info>.rp-section{padding-bottom:16px}}
 
 /* Flavour options: one catalogue product, a deliberate WhatsApp choice. */
-.rp-variants{border:0;margin:0 0 24px;padding:0;min-width:0}
-.rp-variants legend{font-weight:600;margin-bottom:12px}
-.rp-variant-options{display:flex;flex-wrap:wrap;gap:10px}
+.rp-variants{border:0;border-bottom:1px solid var(--wine-12);margin:0 0 24px;padding:0 0 20px;min-width:0}
+.rp-variants legend{font-size:.8rem;font-weight:500;color:var(--muted);margin-bottom:12px}
+.rp-variant-options{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .rp-variant-option{max-width:100%;min-width:0}
-.rp-order .rp-variant-option label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0;padding:10px 15px;border:1px solid var(--wine-12);border-radius:12px;background:var(--paper);color:var(--wine-ink);font-size:.85rem;font-weight:500;line-height:1.4;cursor:pointer;overflow-wrap:anywhere}
-.rp-order .rp-variant-option label::after{content:"";width:14px;flex:0 0 14px;text-align:center;font:600 14px/1 Arial,sans-serif}
-.rp-order .rp-variant-option label:has(input:checked){background:var(--brand-blue,#8acef1);border-color:var(--brand-blue,#8acef1);color:var(--brand-ink,#143e55)}
-.rp-order .rp-variant-option label:has(input:checked)::after{content:"✓"}
+.rp-order .rp-variant-option label{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:14px;min-height:58px;margin:0;padding:14px 18px;border:1px solid var(--beige-line);border-radius:10px;background:rgba(255,249,239,.55);color:var(--wine-ink);font-size:.9rem;font-weight:500;line-height:1.4;cursor:pointer;overflow-wrap:anywhere}
+.rp-order .rp-variant-option label:has(input:checked){background:rgba(138,206,241,.16);border-color:var(--wine);color:var(--wine-ink)}
 .rp-order .rp-variant-option label:has(input:focus-visible){outline:2px solid var(--wine);outline-offset:3px}
-.rp-order .rp-variant-option input[type=radio]{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:0;border:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.rp-order .rp-variant-option input[type=radio]{position:static;appearance:none;-webkit-appearance:none;width:18px;height:18px;min-height:18px;flex:0 0 18px;margin:0;padding:0;border:1.5px solid var(--wine);border-radius:50%;background:transparent;display:grid;place-items:center}
+.rp-order .rp-variant-option input[type=radio]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--wine);transform:scale(0)}
+.rp-order .rp-variant-option input[type=radio]:checked::before{transform:scale(1)}
 @media(hover:hover){.rp-order .rp-variant-option label:hover{border-color:var(--wine)}}
 @media(prefers-reduced-motion:no-preference){.rp-order .rp-variant-option label{transition:background-color .15s ease,border-color .15s ease}}
 .rp-variants-enhanced .rp-variant-description,.rp-variants-enhanced .rp-variant-fallback{display:none}
-#variant-description{font-size:1rem;line-height:1.6;margin-top:14px;overflow-wrap:anywhere}
+#variant-description{font-size:.85rem;line-height:1.7;color:var(--muted);margin:16px 0 0;overflow-wrap:anywhere}
+.rp-order .rp-order-fields>label{margin-top:18px}
 .rp-variant-list{font-size:.875rem;overflow-wrap:anywhere}
 #variant-photo img{display:block;width:100%;max-height:640px;object-fit:contain;border-radius:18px}
 #variant-photo[hidden],#product-default-photos[hidden]{display:none}

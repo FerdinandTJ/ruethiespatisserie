@@ -15,3 +15,8 @@ sm_check(count($titles)===count(array_unique($titles))&&count($descriptions)===c
 [$title,$description]=seo_page_metadata('/menu/test/','old','old',['product'=>['slug'=>'test','id'=>['n'=>'Kue dari CMS','d'=>'Deskripsi baru dari editor.']]]);sm_check(str_contains($title,'Kue dari CMS')&&str_contains($description,'Deskripsi baru dari editor.'),'product metadata reflects CMS changes');
 $html='<p data-id="Pesan" data-en="Order &amp; ask">Pesan</p><p data-id="Aman" data-en="&lt;script&gt;">Aman</p>';$en=seo_localized_labels($html,'en');sm_check(str_contains($en,'>Order &amp; ask</p>')&&str_contains($en,'>&lt;script&gt;</p>')&&!str_contains($en,'<script>'),'server language labels remain escaped');
 sm_check(seo_localized_labels($html,'id')===$html,'Indonesian initial markup remains unchanged');
+
+require dirname(__DIR__).'/public-lib/profile.php';
+sm_check(profile_variant_label('Swiss Roll Cake Cokelat Mocca','Swiss Roll')==='Cokelat Mocca','repeated product prefix is shortened in display labels');
+sm_check(profile_variant_label('Vanilla Strawberry','Swiss Roll')==='Vanilla Strawberry'&&profile_variant_label('Swiss Roll','Swiss Roll')==='Swiss Roll','unrelated or entire variant names remain intact');
+sm_check(profile_variant_label('Kue (A) Rasa Keju','Kue (A)')==='Rasa Keju','product punctuation is treated as literal text');

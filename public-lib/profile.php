@@ -86,7 +86,7 @@ function profile_shell(string $template,string $body,string $path,string $title,
     foreach($snapshot['articleTranslations']as$lang=>$url)if(in_array($lang,['id','en'],true)&&preg_match('~\A/artikel/[a-z0-9]+(?:-[a-z0-9]+)*/\z~D',$url))$head.='<link rel="alternate" hreflang="'.$lang.'" href="'.CATALOG_ORIGIN.catalog_escape($url).'">';
   }
   if($noindex)$head=preg_replace('~<meta name="robots"[^>]*>~','<meta name="robots" content="noindex, follow">',$head);
-  $head.='<link rel="stylesheet" href="/profile.css?v=variant-options-20261124"><script src="/carousel.js?v=variants-20261124" defer></script><script src="/profile.js?v=seo-language-20261124" defer></script>';
+  $head.='<link rel="stylesheet" href="/profile.css?v=flavour-list-20261129"><script src="/carousel.js?v=variants-20261124" defer></script><script src="/profile.js?v=seo-language-20261124" defer></script>';
   if(!empty($snapshot['articlePage']))$head.='<link rel="stylesheet" href="/articles.css?v=spacing-20261118"><script src="/articles.js?v=article-language-20261124" defer></script>';
   if(str_contains($body,'data-article-group=')||str_contains($body,'id="article-list-region"'))$head.='<script src="/article-cards.js?v=article-language-20261124" defer></script>';
   if($path==='/')$head.='<link rel="stylesheet" href="/order-story.css?v=spacing-20261118"><script src="/order-story.js?v=spacing-20261118" defer></script>';
@@ -133,12 +133,18 @@ function profile_catalog(string $template,array $items,array $query): string {
   $body.='</main>';
   return profile_shell($template,$body,'/menu/','Menu Kue & Snack Box Cikarang | Ruethies Patisserie','Jelajahi kue, camilan gurih, snack box dan platter Ruethies Patisserie di Lippo Cikarang. Tanyakan pilihan serta harga melalui WhatsApp.','images/menu/snackbox.jpg',[seo_business($template),seo_menu_schema($visible)],['hasSnackBox'=>profile_has_snack($items)],$q!==''||$cat!=='');
 }
+// Shorten a repeated product prefix for display only; stored names and WhatsApp stay intact.
+function profile_variant_label(string $name,string $product): string {
+  $product=trim($product);if($product==='')return $name;
+  $short=preg_replace('~^'.preg_quote($product,'~').'(?:\\s+Cake)?[\\s:–—-]+~iu','',trim($name));
+  return is_string($short)&&trim($short)!==''?trim($short):$name;
+}
 function profile_variants(array $m): string {
   if(empty($m['variants_enabled'])||empty($m['variants']))return '';
   $html='<fieldset class="rp-variants" id="product-variants"><legend>'.profile_text('Pilih rasa / varian','Choose a flavour / variant').'</legend><p class="rp-muted" id="variant-prompt">'.profile_text('Pilih rasa untuk melanjutkan.','Choose a flavour to continue.').'</p><div class="rp-variant-options">';
   foreach($m['variants']as$v){
     $id='variant-'.$v['uid'];$message=implode("\n",['Halo Ruethies Patisserie! Saya ingin memesan '.$m['id']['n'].'.','Varian: '.$v['id']['n'],'Produk: '.CATALOG_ORIGIN.catalog_path($m),'Mohon konfirmasi ketersediaan dan harga.']);
-    $html.='<div class="rp-variant-option"><label for="'.$id.'"><input id="'.$id.'" type="radio" name="product_variant" value="'.$v['uid'].'">'.profile_text($v['id']['n'],$v['en']['n']?:$v['id']['n']).'</label><p class="rp-variant-description">'.profile_text($v['id']['d'],$v['en']['d']?:$v['id']['d']).'</p><a class="rp-variant-fallback rp-link" href="https://wa.me/6285139281257?text='.rawurlencode($message).'" target="_blank" rel="noopener">'.profile_text('Tanyakan varian ini →','Ask about this variant →').'</a></div>';
+    $html.='<div class="rp-variant-option"><label for="'.$id.'"><input id="'.$id.'" type="radio" name="product_variant" value="'.$v['uid'].'">'.profile_text(profile_variant_label($v['id']['n'],$m['id']['n']),profile_variant_label($v['en']['n']?:$v['id']['n'],$m['en']['n']??$m['id']['n'])).'</label><p class="rp-variant-description">'.profile_text($v['id']['d'],$v['en']['d']?:$v['id']['d']).'</p><a class="rp-variant-fallback rp-link" href="https://wa.me/6285139281257?text='.rawurlencode($message).'" target="_blank" rel="noopener">'.profile_text('Tanyakan varian ini →','Ask about this variant →').'</a></div>';
   }
   return $html.'</div><p id="variant-description" aria-live="polite"></p><noscript><p>Sampaikan jumlah dan tanggal lewat tautan WhatsApp pada varian yang Anda inginkan.</p></noscript></fieldset>';
 }
@@ -151,7 +157,7 @@ function profile_variant_photos(array $m): string {
   return $html;
 }
 function profile_form(array $m): string {
-  return '<section class="rp-order" id="pesan"><h2>'.profile_text('Rencanakan pesanan Anda','Plan your order').'</h2>'.profile_variants($m).'<div class="rp-order-fields" hidden><div class="rp-order-grid"><label for="order-quantity">'.profile_text('Jumlah','Quantity').'<input id="order-quantity" type="number" min="1" max="999" step="1" value="1" inputmode="numeric" required></label><label for="order-date">'.profile_text('Tanggal kebutuhan (opsional)','Date needed (optional)').'<input id="order-date" type="date"></label></div><label for="order-note">'.profile_text('Catatan / pilihan varian (opsional)','Notes / variant preferences (optional)').'<textarea id="order-note" rows="3" maxlength="500"></textarea></label></div><a class="rp-button" id="order-whatsapp" href="'.catalog_escape(profile_wa($m)).'" target="_blank" rel="noopener">'.profile_text('Lanjutkan via WhatsApp →','Continue on WhatsApp →').'</a>'.profile_text('Pilihan, harga, minimum pesanan, waktu persiapan, serta pengambilan atau pengantaran dikonfirmasi bersama tim Ruethies.','Confirm selections, prices, minimum quantities, preparation time, pickup or delivery with our team.','p',' class="rp-order-note"').'<noscript><p>Sampaikan jumlah, tanggal kebutuhan, dan catatan melalui chat WhatsApp.</p></noscript></section>';
+  return '<section class="rp-order" id="pesan"><h2>'.profile_text(!empty($m['variants_enabled'])?'Pilih rasa favorit Anda':'Rencanakan pesanan Anda',!empty($m['variants_enabled'])?'Choose your favourite flavour':'Plan your order').'</h2>'.profile_variants($m).'<div class="rp-order-fields" hidden><div class="rp-order-grid"><label for="order-quantity">'.profile_text('Jumlah','Quantity').'<input id="order-quantity" type="number" min="1" max="999" step="1" value="1" inputmode="numeric" required></label><label for="order-date">'.profile_text('Tanggal kebutuhan (opsional)','Date needed (optional)').'<input id="order-date" type="date"></label></div><label for="order-note">'.profile_text('Catatan / pilihan varian (opsional)','Notes / variant preferences (optional)').'<textarea id="order-note" rows="3" maxlength="500"></textarea></label></div><a class="rp-button" id="order-whatsapp" href="'.catalog_escape(profile_wa($m)).'" target="_blank" rel="noopener">'.profile_text('Lanjutkan via WhatsApp →','Continue on WhatsApp →').'</a>'.profile_text('Pilihan, harga, minimum pesanan, waktu persiapan, serta pengambilan atau pengantaran dikonfirmasi bersama tim Ruethies.','Confirm selections, prices, minimum quantities, preparation time, pickup or delivery with our team.','p',' class="rp-order-note"').'<noscript><p>Sampaikan jumlah, tanggal kebutuhan, dan catatan melalui chat WhatsApp.</p></noscript></section>';
 }
 // Ordering context complements, rather than replaces, the description managed by the CMS.
 function profile_product_context(array $m): array {
