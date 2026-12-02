@@ -50,3 +50,7 @@ Dokumentasi yang dilacak Git akan berpindah dari root ke `docs/` saat hosting me
 - [Peta keyword](seo-keyword-map.md)
 - [Implementasi, pengujian dan rollback](seo-implementation.md)
 - [Pemantauan GSC dan GBP](seo-monitoring.md)
+
+## CI/CD
+
+- [Mulai belajar dan menggunakan CI GitHub Actions](CI-CD/README.md)
