@@ -1,0 +1,81 @@
+name: Deploy hPanel
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [staging]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Hosting branch (main is manual)
+        required: true
+        type: choice
+        options: [staging, main]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  plan:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (vars.AUTODEPLOY_STAGING == 'true' && github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    outputs:
+      target: ${{ steps.check.outputs.target }}
+      sha: ${{ steps.check.outputs.sha }}
+      environment: ${{ steps.check.outputs.environment }}
+    steps:
+      - name: Verify exact branch revision passed this repository CI
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          TARGET: ${{ inputs.target || 'staging' }}
+          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          case "$TARGET" in main) ENVIRONMENT=production;; staging) ENVIRONMENT=staging;; *) exit 1;; esac
+          SHA=$(gh api "repos/$REPO/branches/$TARGET" --jq .commit.sha)
+          if [ "$EVENT_NAME" = workflow_run ]; then test "$SHA" = "$TRIGGER_SHA"; fi
+          SUCCESS=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=$TARGET&head_sha=$SHA&event=push&status=success&per_page=10" --jq '.workflow_runs | length')
+          test "$SUCCESS" -gt 0
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "environment=$ENVIRONMENT" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: ${{ needs.plan.outputs.environment }}
+    concurrency:
+      group: hpanel-${{ needs.plan.outputs.target }}
+      cancel-in-progress: false
+    steps:
+      - name: Deploy verified revision through restricted SSH key
+        env:
+          SSH_HOST: ${{ secrets.HPANEL_HOST }}
+          SSH_PORT: ${{ secrets.HPANEL_PORT }}
+          SSH_USER: ${{ secrets.HPANEL_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.HPANEL_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.HPANEL_KNOWN_HOSTS }}
+          TARGET: ${{ needs.plan.outputs.target }}
+          DEPLOY_SHA: ${{ needs.plan.outputs.sha }}
+        run: |
+          set -euo pipefail
+          test -n "$SSH_HOST" && test -n "$SSH_PORT" && test -n "$SSH_USER"
+          test -n "$SSH_PRIVATE_KEY" && test -n "$SSH_KNOWN_HOSTS"
+          umask 077
+          KEY_DIR=$(mktemp -d)
+          trap 'rm -rf "$KEY_DIR"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$KEY_DIR/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$KEY_DIR/known_hosts"
+          ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$KEY_DIR/known_hosts" -o ConnectTimeout=20 \
+            -i "$KEY_DIR/key" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "deploy $TARGET $DEPLOY_SHA"

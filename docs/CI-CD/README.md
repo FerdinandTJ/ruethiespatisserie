@@ -1,8 +1,8 @@
-# CI/CD Ruethies — mulai dari CI
+# CI/CD Ruethies
 
-Implementasi tahap pertama: **CI otomatis, deployment tetap manual**. Tidak ada kredensial hosting, deploy otomatis, publikasi konten, atau perubahan data produksi dalam workflow ini.
+CI aktif. Deployment hPanel tersedia: main manual, staging otomatis setelah aktivasi SSH dan pengujian. Lihat [panduan deployment](DEPLOY-HPANEL.md).
 
-CI (*Continuous Integration*) memeriksa perubahan kode. CD (*Continuous Delivery/Deployment*) mengirim versi yang sudah diuji ke server. Fase ini sengaja berhenti pada CI agar alurnya bisa dipelajari sebelum memberi GitHub akses ke hosting.
+CI (*Continuous Integration*) memeriksa perubahan kode. CD (*Continuous Delivery/Deployment*) mengirim versi yang sudah diuji ke server. CD memakai environment dan key SSH terpisah untuk main/staging.
 
 Status terbaru: [aktivasi GitHub dan aturan branch](STATUS.md).
 
@@ -21,7 +21,9 @@ flowchart LR
     C --> E[CI passed]
     D --> E
     E --> F[Tinjau lalu merge]
-    F --> G[Backup dan deployment manual lewat SSH]
+    F --> G[CI push berhasil]
+    G --> H[Main: tombol deploy manual]
+    G --> I[Staging: otomatis setelah aktivasi]
 ```
 
 ## File implementasi
