@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+    branches: [main, staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: PHP 8.3 and JavaScript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout tested revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up PHP matching hosting
+        uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea # v2
+        with:
+          php-version: '8.3'
+          extensions: curl, dom, fileinfo, gd, mbstring, openssl, pdo_mysql, pcntl, posix, simplexml
+          coverage: none
+          tools: none
+      - name: Set up Node for existing dependency-free tests
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Runtime versions
+        run: |
+          php --version
+          node --version
+      - name: Syntax and JSON
+        run: php tools/ci.php lint
+      - name: PHP application and security regressions
+        run: php tools/ci.php php
+      - name: JavaScript behavior regressions
+        run: php tools/ci.php javascript
+
+  po:
+    name: Staging PO sandbox fixtures
+    if: github.ref == 'refs/heads/staging' || github.base_ref == 'staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mariadb:
+        image: mariadb:10.5
+        env:
+          MARIADB_ROOT_PASSWORD: ci-only-disposable-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - name: Checkout tested revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up PHP matching hosting
+        uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea # v2
+        with:
+          php-version: '8.3'
+          extensions: curl, dom, fileinfo, gd, mbstring, openssl, pdo_mysql, pcntl, posix, simplexml
+          coverage: none
+          tools: none
+      - name: Test checkout, stock, Midtrans and Fonnte with mocked transports
+        env:
+          PO_TEST_DSN: mysql:host=127.0.0.1;port=3306;charset=utf8mb4
+          PO_TEST_USER: root
+          PO_TEST_PASSWORD: ci-only-disposable-password
+        run: php tools/ci.php po
+
+  result:
+    name: CI passed
+    if: always()
+    needs: [checks, po]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require all applicable checks to succeed
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          PO_RESULT: ${{ needs.po.result }}
+          EXPECT_PO: ${{ github.ref == 'refs/heads/staging' || github.base_ref == 'staging' }}
+        run: |
+          test "$CHECKS_RESULT" = success
+          if [ "$EXPECT_PO" = true ]; then
+            test "$PO_RESULT" = success
+          else
+            test "$PO_RESULT" = skipped
+          fi

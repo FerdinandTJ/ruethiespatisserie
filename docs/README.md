@@ -52,3 +52,7 @@ Perintah untuk staging dijalankan dari root checkout staging (`public_html/stagi
 Dokumentasi yang dilacak Git akan berpindah dari root ke `docs/` saat hosting menarik commit ini. File Markdown tambahan yang tidak dilacak Git tidak dihapus otomatis. Jika pull berhenti karena dokumen hosting telah diubah, arsipkan perubahan tersebut di luar `public_html` terlebih dahulu; jangan menghapus perubahan CMS untuk merapikan dokumentasi.
 
 - [Pilihan rasa / varian produk (staging)](PRODUCT-VARIANTS.md)
+
+## CI/CD
+
+- [Mulai belajar dan menggunakan CI GitHub Actions](CI-CD/README.md)

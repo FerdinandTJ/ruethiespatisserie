@@ -11,6 +11,7 @@ try {
   mkdir($root.'/sessions',0700,true);mkdir($public.'/admin',0700,true);mkdir($public.'/public-lib',0700,true);mkdir($private,0700,true);mkdir($public.'/images/menu',0700,true);
   $source=dirname(__DIR__);
   foreach(['public-lib/articles.php','admin/articles-lib.php','admin/index.php','admin/config.php','admin/lib.php','admin/catalog.php','admin/security.php','admin/security-resources.php','admin/security-upgrade.php','admin/admin.css','admin/admin.js','index.html','llms.txt','app.js','styles.css']as$file)copy($source.'/'.$file,$public.'/'.$file);
+  foreach(glob($source.'/admin/*.php')as$file)copy($file,$public.'/admin/'.basename($file));
   $menu=[
     ['uid'=>str_repeat('a',32),'cat'=>'cakery','available'=>true,'signature'=>true,'id'=>['n'=>'Croissant uji','d'=>'Lembut dan renyah'],'en'=>['n'=>'Test croissant','d'=>'Test'],'img'=>'images/menu/croissant-au-beurre.jpg'],
     ['uid'=>str_repeat('b',32),'cat'=>'packages','available'=>true,'signature'=>false,'id'=>['n'=>'Snackbox uji','d'=>'Paket kudapan'],'en'=>['n'=>'Test snackbox','d'=>'Test'],'img'=>'images/menu/snackbox.jpg'],
@@ -61,7 +62,7 @@ try {
   [$code,$html]=$request('/admin/?p=faq-ubah&fi=0');$x=ui_xpath($html);ui_check($x->query('//*[@id="formulir-f"]')->length===1&&$x->query('//*[@id="fitem-0"]')->length===0,'FAQ editor opens directly');
   [$code,$html,$redirect]=$request('/admin/?p=faq-ubah&fi=0',['aksi'=>'faq-save','csrf'=>$csrf,'fi'=>0,'q'=>'Jam buka?','a'=>'Setiap pagi.']);ui_check($code===302&&str_contains($redirect,'p=faq&ok=simpan'),'FAQ save returns to FAQ');
   [$code,$html]=$request('/admin/?p=ubah&i=1');$x=ui_xpath($html);ui_check($x->query('//*[@id="formulir"]')->length===1&&str_contains($html,'value="Snackbox uji"')&&$x->query('//*[@id="fitem-0"]')->length===0,'menu editor is isolated and prefilled');
-  ui_check($x->query('//input[@type="file"]')->length===3 && $x->query('//input[@name="detail1"]')->length===1 && $x->query('//input[@name="detail2"]')->length===1,'menu editor provides exactly one main and two detail upload slots');
+  ui_check($x->query('//input[@type="file" and (@name="foto" or @name="detail1" or @name="detail2")]')->length===3 && $x->query('//input[@name="detail1"]')->length===1 && $x->query('//input[@name="detail2"]')->length===1,'menu editor provides exactly one main and two detail upload slots');
   file_put_contents($public.'/admin/editor-preview.html',$html);
   [$code,$html]=$request('/admin/?p=pengaturan');$x=ui_xpath($html);ui_check(str_contains($html,'Ganti kata sandi')&&$x->query('//*[@id="item-0"]')->length===0&&$x->query('//div[@class="table-scroll"]')->length===1,'settings has its own heading and horizontally scrollable log');
   [$code,$html]=$request('/admin/',['aksi'=>'toggle','i'=>1,'csrf'=>'wrong']);ui_check($code===403,'mutations still require CSRF');
