@@ -1,6 +1,6 @@
 # Tahap berikutnya: deployment otomatis
 
-**Belum diimplementasikan.** Tidak ada workflow deploy, SSH key hosting, GitHub Environment atau perubahan hPanel pada fase ini.
+**Implementasi tersedia.** Lihat [DEPLOY-HPANEL.md](DEPLOY-HPANEL.md). Dokumen di bawah adalah rancangan awal; pemasangan key server dan smoke test tetap diperlukan sebelum aktivasi otomatis.
 
 ## Tahap 2 — staging dahulu
 

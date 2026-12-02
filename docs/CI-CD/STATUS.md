@@ -23,3 +23,7 @@ Periksa konfigurasi melalui Settings → Branches pada repository. Aturan adalah
 Buat branch fitur dari branch tujuan, push branch fitur, buka PR, tunggu CI hijau, lalu merge. Baca [panduan harian](PANDUAN-HARIAN.md). Jangan menggabungkan PO staging ke main. Deployment hosting tetap manual dan perlu backup; tidak ada SSH key/Secrets hosting yang ditambahkan.
 
 Pull Request pembaruan action dari Dependabot tetap perlu ditinjau; tidak di-merge otomatis sebagai bagian setup ini.
+
+## CD hPanel
+
+Workflow dan deployer tersedia; lihat [DEPLOY-HPANEL.md](DEPLOY-HPANEL.md). Koneksi host dikenali, tetapi SSH tanpa password belum diotorisasi. Key khusus sudah dibuat lokal di luar repo. Pengiriman private key ke GitHub Secrets menunggu persetujuan eksplisit; belum ada secrets hosting yang diunggah dan staging otomatis belum diaktifkan.
