@@ -10,7 +10,11 @@ function run(array $args, ?string $cwd = null): string {
     return $out;
 }
 function atomic(string $path, string $body): void {
-    if (!is_dir(dirname($path)) && !mkdir(dirname($path),0755,true)) throw new RuntimeException('Cannot create code directory.');
+    if (!is_dir(dirname($path))) {
+        $mask=umask(0022);
+        try { if(!mkdir(dirname($path),0755,true))throw new RuntimeException('Cannot create code directory.'); }
+        finally { umask($mask); }
+    }
     $tmp = tempnam(dirname($path),'.deploy-');
     if ($tmp === false || file_put_contents($tmp,$body) !== strlen($body) || !chmod($tmp,0644) || !rename($tmp,$path)) throw new RuntimeException('Cannot replace code file.');
 }

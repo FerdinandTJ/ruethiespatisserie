@@ -24,9 +24,11 @@ try{
  file_put_contents($root.'/.htaccess',"# repo\n# DO NOT REMOVE THIS LINE AND THE LINES BELOW PWPROTECTID:test\nAuthType Basic\nRequire valid-user\n# DO NOT REMOVE THIS LINE AND THE LINES ABOVE test:PWPROTECTID\n");
  mkdir($base.'/ruethies-data',0700);file_put_contents($base.'/ruethies-data/accounts.json','KEEP AUTH');
  file_put_contents($origin.'/index.php','<?php echo "new";');file_put_contents($origin.'/index.html','new template <!-- FAQ:HTML:START -->repo<!-- FAQ:HTML:END -->');file_put_contents($origin.'/.htaccess',"# new rules\n");file_put_contents($origin.'/menu.json','[{"repo":true}]');file_put_contents($origin.'/images/menu/old.webp','changed');file_put_contents($origin.'/images/menu/new.webp','new asset');
+ mkdir($origin.'/assets/new',0755,true);file_put_contents($origin.'/assets/new/site.css','body{}');
  git(['add','.'],$origin);git(['commit','-m','upgrade'],$origin);$sha=git(['rev-parse','HEAD'],$origin);
  $deploy=fn(string $branch,string $command)=>cmd([PHP_BINARY,$base.'/ruethies-deploy/deploy.php',$branch],null,$env+['SSH_ORIGINAL_COMMAND'=>$command]);
  [$code,$out,$err]=$deploy('main','deploy main '.$sha);ok($code===0,'successful exact commit deploy '.$err);
+ ok((fileperms($root.'/assets')&0777)===0755&&(fileperms($root.'/assets/new')&0777)===0755,'new public directories remain readable');
  ok(file_get_contents($root.'/menu.json')==='[{"hosting":true}]','CMS JSON preserved');ok(!file_exists($root.'/images/menu/old.webp'),'deleted CMS image not revived');ok(file_exists($root.'/images/menu/new.webp'),'new repository asset installed');
  ok(str_contains(file_get_contents($root.'/index.html'),'hosting FAQ'),'generated FAQ preserved');ok(str_contains(file_get_contents($root.'/.htaccess'),'Require valid-user'),'hPanel auth preserved');ok(file_get_contents($base.'/ruethies-data/accounts.json')==='KEEP AUTH','private accounts preserved');ok(git(['rev-parse','HEAD'],$root)===$sha,'Git revision advanced');
  ok(count(glob($base.'/deploy-backups/cd-*/public.tar.gz'))===1,'backup created outside webroot');
