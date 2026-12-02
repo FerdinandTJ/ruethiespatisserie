@@ -44,7 +44,7 @@ Dari **Settings → Rules → Rulesets** atau **Branches → Branch protection**
 
 Jangan mengunci required status yang belum pernah muncul atau salah nama; PR dapat tertahan selamanya. Workflow tidak memakai filter path, sehingga PR dokumentasi pun mendapatkan status tersebut. Opsi ini tergantung visibilitas repository dan paket GitHub. Jika tidak tersedia, pertahankan disiplin PR dan pemeriksaan manual; jangan menganggap file YAML otomatis mengaktifkan proteksi branch.
 
-**Aturan ini belum diubah otomatis oleh implementasi.** Memerlukan akses Settings pemilik repository. Tidak ada token GitHub berhak admin dalam proyek.
+**File YAML tidak mengaktifkan aturan branch dengan sendirinya.** Pada setup repository ini aturan telah diterapkan dan diverifikasi melalui akses pemilik; lihat [status aktivasi](STATUS.md). Tidak ada token GitHub berhak admin yang disimpan dalam proyek.
 
 ## 5. Dependabot dan biaya
 
