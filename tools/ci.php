@@ -40,7 +40,7 @@ try {
  }
  if($group==='all'||$group==='php'){
   foreach(['curl','dom','fileinfo','gd','mbstring','openssl','pcntl','posix','simplexml']as$extension)if(!extension_loaded($extension))throw new RuntimeException('Missing PHP extension: '.$extension);
-  $tests=['catalog','whatsapp','seo-check','seo-public','security-auth','security-resources','security-upgrade','categories','categories-http','menu-copy-upgrade','menu-photo-delete','admin-ui','articles','article-images','article-visual'];
+  $tests=['catalog','whatsapp','seo-check','seo-public','security-auth','security-resources','security-upgrade','categories','categories-http','menu-copy-upgrade','menu-photo-delete','admin-ui','articles','article-images','article-visual','deploy-hpanel'];
   foreach($tests as$name){$file='tests/'.$name.'.php';if(!is_file($file))throw new RuntimeException('Required test is missing: '.$file);ci_run([PHP_BINARY,$file],$name);}
   // Newer shared SEO tests are not yet present on the older staging code line.
   foreach(['seo-metadata','seo-audit','seo-local-content']as$name){$file='tests/'.$name.'.php';if(is_file($file))ci_run([PHP_BINARY,$file],$name);else ci_skip($file);}

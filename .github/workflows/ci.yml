@@ -41,6 +41,8 @@ jobs:
           node --version
       - name: Syntax and JSON
         run: php tools/ci.php lint
+      - name: Deployment workflow guards
+        run: node tests/deploy-workflow.cjs
       - name: PHP application and security regressions
         run: php tools/ci.php php
       - name: JavaScript behavior regressions
