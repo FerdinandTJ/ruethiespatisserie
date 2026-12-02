@@ -4,6 +4,8 @@ Implementasi tahap pertama: **CI otomatis, deployment tetap manual**. Tidak ada 
 
 CI (*Continuous Integration*) memeriksa perubahan kode. CD (*Continuous Delivery/Deployment*) mengirim versi yang sudah diuji ke server. Fase ini sengaja berhenti pada CI agar alurnya bisa dipelajari sebelum memberi GitHub akses ke hosting.
 
+Status terbaru: [aktivasi GitHub dan aturan branch](STATUS.md).
+
 ## Urutan belajar
 
 1. [Aktifkan Actions dan aturan repository](SETUP-GITHUB.md).
@@ -57,7 +59,7 @@ Tes SEO baru yang belum ada pada garis kode staging lama dilaporkan `SKIP (not a
 
 ## Catatan verifikasi implementasi
 
-Runner diuji lokal pada macOS/PHP 8.5/Node 24; GitHub direncanakan memakai Linux/PHP 8.3. YAML dan ekspresi workflow diperiksa dengan actionlint. Hasil eksekusi GitHub baru bisa dipastikan setelah commit dipush dan run pertama selesai; jangan menganggap badge hijau sebelum itu. Docker daemon lokal belum berjalan, sehingga service container MariaDB GitHub belum diuji melalui Docker lokal.
+Runner diuji lokal pada macOS/PHP 8.5/Node 24; GitHub direncanakan memakai Linux/PHP 8.3. YAML dan ekspresi workflow diperiksa dengan actionlint. Pada setup awal hasil GitHub belum tersedia. Kini run main dan staging sudah diverifikasi; lihat [status aktivasi](STATUS.md). Docker daemon lokal belum berjalan, sehingga service container MariaDB GitHub belum diuji melalui Docker lokal.
 
 Fixture `tests/admin-ui.php` diperbarui: menyalin modul admin yang sekarang dibutuhkan dan menghitung tiga slot foto produk tanpa menghitung slot foto varian sebagai slot utama/detail. Perubahan ini hanya tes; tidak mengubah login, role, halaman admin, atau data aplikasi.
 
@@ -71,7 +73,7 @@ Fixture `tests/admin-ui.php` diperbarui: menyalin modul admin yang sekarang dibu
 | Workflow | actionlint 1.7.7 lulus; YAML dan enam skenario status gate (sukses/gagal/skipped/cancelled) lulus |
 | Runner | Argumen tak dikenal dan PO tanpa DSN lokal menghasilkan exit nonnol |
 
-Jumlah lint menghitung perintah pemeriksaan, bukan assertion. Pemeriksaan JSON juga berjalan. Tes sintaks actionlint hanya alat validasi lokal sementara, bukan dependency website atau langkah build baru. MariaDB 10.5/PHP 8.3 pada runner Linux belum dijalankan di GitHub sampai workflow dipush; ini masih perlu diverifikasi pada run pertama.
+Jumlah lint menghitung perintah pemeriksaan, bukan assertion. Pemeriksaan JSON juga berjalan. Tes sintaks actionlint hanya alat validasi lokal sementara, bukan dependency website atau langkah build baru. MariaDB 10.5/PHP 8.3 pada runner Linux kemudian lulus di GitHub; bukti run tercatat pada [status aktivasi](STATUS.md).
 
 ## Rujukan resmi
 
