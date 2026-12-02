@@ -31,9 +31,10 @@ try {
   $files=array_filter(explode("\0",$raw));$files[]='tools/ci.php';
   foreach(array_unique($files)as$file){
    $extension=pathinfo($file,PATHINFO_EXTENSION);
-   if(!in_array($extension,['php','js','cjs','json'],true))continue;
+   if(!in_array($extension,['php','js','cjs','json','sh'],true))continue;
    if(!is_file($file))throw new RuntimeException('Tracked source file is missing: '.$file);
    if($extension==='php')ci_run([PHP_BINARY,'-l',$file],'syntax-'.$file);
+   elseif($extension==='sh')ci_run(['bash','-n',$file],'syntax-'.$file);
    elseif($extension==='js'||$extension==='cjs')ci_run(['node','--check',$file],'syntax-'.$file);
    else{json_decode(file_get_contents($file),true,512,JSON_THROW_ON_ERROR);echo "PASS: JSON syntax $file\n";}
   }
