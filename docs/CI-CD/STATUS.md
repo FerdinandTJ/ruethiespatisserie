@@ -20,10 +20,12 @@ Periksa konfigurasi melalui Settings → Branches pada repository. Aturan adalah
 
 ## Alur berikutnya
 
-Buat branch fitur dari branch tujuan, push branch fitur, buka PR, tunggu CI hijau, lalu merge. Baca [panduan harian](PANDUAN-HARIAN.md). Jangan menggabungkan PO staging ke main. Deployment hosting tetap manual dan perlu backup; tidak ada SSH key/Secrets hosting yang ditambahkan.
+Buat branch fitur dari branch tujuan, push branch fitur, buka PR, tunggu CI hijau, lalu merge. Baca [panduan harian](PANDUAN-HARIAN.md). Jangan menggabungkan PO staging ke main. Deployment hPanel menggunakan workflow tersendiri dan memerlukan backup; status akses terbaru ada pada bagian CD di bawah.
 
 Pull Request pembaruan action dari Dependabot tetap perlu ditinjau; tidak di-merge otomatis sebagai bagian setup ini.
 
 ## CD hPanel
 
-Workflow dan deployer tersedia; lihat [DEPLOY-HPANEL.md](DEPLOY-HPANEL.md). Koneksi host dikenali, tetapi SSH tanpa password belum diotorisasi. Key khusus sudah dibuat lokal di luar repo. Pengiriman private key ke GitHub Secrets menunggu persetujuan eksplisit; belum ada secrets hosting yang diunggah dan staging otomatis belum diaktifkan.
+Workflow dan deployer tersedia; lihat [DEPLOY-HPANEL.md](DEPLOY-HPANEL.md). Koneksi host dikenali, tetapi public key deployment belum dipasang pada authorized_keys hosting. Dengan persetujuan pemilik, dua key khusus yang berbeda sudah disimpan terenkripsi pada GitHub Environment Secrets production/staging, masing-masing bersama host, port, user dan known_hosts yang dipin. Private key tidak masuk repository. AUTODEPLOY_STAGING=false sampai pemasangan public key dan uji staging berhasil. Belum ada deployment ke hosting dari workflow.
+
+PR [#4](https://github.com/FerdinandTJ/ruethiespatisserie/pull/4) dan [#5](https://github.com/FerdinandTJ/ruethiespatisserie/pull/5) lulus CI sebelum digabungkan. Regresi lokal main: 125 pemeriksaan tanpa kegagalan; fixture deployment memeriksa preservasi CMS, foto yang dihapus, Basic Auth, akun privat dan rollback kode.
