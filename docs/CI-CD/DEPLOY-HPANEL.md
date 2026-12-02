@@ -13,7 +13,7 @@
 Host `145.223.108.90`, port `65002`, user `u857797475`.
 
 Entry point dipasang **di luar webroot**:
-`/home/u857797475/domains/ruethiespatisserie.com/ruethies-deploy/deploy.php`.
+`/home/u857797475/domains/ruethiespatisserie.com/ruethies-deploy/deploy.sh`.
 
 Gunakan dua key khusus, masing-masing untuk main dan staging. Private key hanya berada pada Environment Secrets GitHub dan salinan aman lokal; jangan masukkan ke repo, chat, File Manager publik, atau log.
 
@@ -32,13 +32,13 @@ Host key awal diambil dari catatan `known_hosts` komputer yang sebelumnya sudah 
 Di SSH hPanel, pasang script dari commit main yang sudah ditinjau dan gabungkan public key ke `~/.ssh/authorized_keys`. Jangan menimpa key lain. Format key:
 
 ```text
-restrict,command="/usr/bin/php /home/u857797475/domains/ruethiespatisserie.com/ruethies-deploy/deploy.php main" ssh-ed25519 PUBLIC_KEY_MAIN
-restrict,command="/usr/bin/php /home/u857797475/domains/ruethiespatisserie.com/ruethies-deploy/deploy.php staging" ssh-ed25519 PUBLIC_KEY_STAGING
+restrict,command="/bin/bash /home/u857797475/domains/ruethiespatisserie.com/ruethies-deploy/deploy.sh main" ssh-ed25519 PUBLIC_KEY_MAIN
+restrict,command="/bin/bash /home/u857797475/domains/ruethiespatisserie.com/ruethies-deploy/deploy.sh staging" ssh-ed25519 PUBLIC_KEY_STAGING
 ```
 
 `restrict` mematikan PTY, forwarding dan fitur SSH tambahan. Forced command hanya menerima `deploy <branch> <40-digit-SHA>` untuk branch yang ditugaskan. Key GitHub tidak memberi shell interaktif.
 
-Pastikan PHP CLI memiliki `proc_open`, serta `git`, `tar`, `curl` tersedia. Origin hosting harus tepat `https://github.com/FerdinandTJ/ruethiespatisserie.git`. Checkout main/staging harus pada branch yang sesuai, tidak memiliki perubahan staged, dan dapat fast-forward.
+Entry point Bash menjalankan `git`, `tar`, `curl` dan `flock` secara langsung. Helper `ruethies-deploy/deploy-files.php` hanya memproses file/JSON, dipasang dari `tools/deploy-hpanel-files.php`. Pastikan PHP CLI serta keempat perintah tersebut tersedia. **Tidak memerlukan proc_open/exec/shell_exec/system/popen/passthru di PHP**; pertahankan disableFunctions hosting. Origin hosting harus tepat `https://github.com/FerdinandTJ/ruethiespatisserie.git`. Checkout main/staging harus pada branch yang sesuai, tidak memiliki perubahan staged, dan dapat fast-forward.
 
 Script server tidak otomatis diganti oleh deploy berikutnya. Jika alat deployment berubah, tinjau diff dan perbarui salinan privat secara eksplisit dari SSH pemilik.
 
@@ -72,3 +72,7 @@ Backup tidak dihapus otomatis. Evaluasi retensi setelah beberapa deployment stab
 4. Jalankan main secara manual setelah waktu rilis dipilih. Main tidak auto-deploy setiap merge.
 
 Rujukan: [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run), [environment dan secrets](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
+
+## Perbaikan hosting dengan proc_open nonaktif
+
+Jika installer lama menulis `proc_open CLI tidak tersedia`, website belum dideploy. File dan public key mungkin sudah terpasang sebelum pemeriksaan gagal. Pasang entry point Bash dan helper baru, lalu ubah **hanya dua baris key deployment** pada authorized_keys dari forced command PHP ke `/bin/bash .../deploy.sh main|staging`. Key SSH lain tetap dipertahankan. Private key GitHub Secrets tidak perlu diganti. Jangan mengaktifkan kembali fungsi eksekusi proses PHP untuk mengatasi ini. Tes fixture menjalankan helper dengan seluruh fungsi proses PHP tersebut dinonaktifkan.
